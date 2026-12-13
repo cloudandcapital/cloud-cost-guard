@@ -166,7 +166,7 @@ Never place cloud credentials in the public frontend or commit them to the repos
 
 ## Tech
 
-- React (CRA + craco), Recharts, shadcn/ui, lucide-react, Tailwind CSS
+- React (Vite), Recharts, shadcn/ui, lucide-react, Tailwind CSS
 - Serverless Lumen API with fail-closed canonical claim selection
 - Reference billing connector prototypes, separate from the public runtime
 - MCP server for Claude Code and Cursor integration

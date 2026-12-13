@@ -116,7 +116,7 @@ describe('browser billing CSV ingestion', () => {
     expect(money('-999999999999.99499999', 'USD')).toBe('-$999,999,999,999.99');
   });
   test('RFC 4180 quotes, BOM, CRLF, empty lines and multiline service names', () => {
-    const file = normalizeCsv('\uFEFFDate,Service,Cost,Currency\r\n2026-09-01,"Storage, \"\"cold\"\"\narchive","1,234.56",usd\r\n\r\n');
+    const file = normalizeCsv('\uFEFFDate,Service,Cost,Currency\r\n2026-09-01,"Storage, ""cold""\narchive","1,234.56",usd\r\n\r\n');
     expect(file.rows[0].service).toBe('Storage, "cold"\narchive');
     expect(file.rows[0].cost).toBe('1234.56');
     expect(file.rows[0].currency).toBe('USD');
@@ -212,11 +212,11 @@ describe('browser billing CSV ingestion', () => {
 
 describe('report, exports and Lumen share uploaded evidence', () => {
   test('billing pages contain no analytics capture script', () => {
-    const html = fs.readFileSync(path.join(__dirname, '../../../public/index.html'), 'utf8');
+    const html = fs.readFileSync(path.join(__dirname, '../../../index.html'), 'utf8');
     expect(html).not.toMatch(/posthog|analytics/i);
     const scripts = [...html.matchAll(/<script[^>]*src="([^"]+)"[^>]*><\/script>/g)];
-    expect(scripts.map(match => match[1])).toEqual(['%PUBLIC_URL%/color-mode-head.js']);
-    expect((html.match(/<script\b/gi) || []).length).toBe(1);
+    expect(scripts.map(match => match[1])).toEqual(['/color-mode-head.js', '/src/index.jsx']);
+    expect((html.match(/<script\b/gi) || []).length).toBe(2);
     const theme = fs.readFileSync(path.join(__dirname, '../../../public/color-mode-head.js'), 'utf8');
     expect(theme).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|posthog|analytics/i);
     expect(html).toContain('no-referrer');
@@ -307,7 +307,7 @@ describe('report, exports and Lumen share uploaded evidence', () => {
     expect(files.previous.content).toContain('480.1');
   });
   test('hostile CSV text stays inert in HTML and spreadsheet exports', () => {
-    const file = simple('2026-09-01,"<script>alert(1)</script>",1,USD,AWS,a\n2026-09-01,"=HYPERLINK(\"\"https://bad.example\"\")",2,USD,AWS,b');
+    const file = simple('2026-09-01,"<script>alert(1)</script>",1,USD,AWS,a\n2026-09-01,"=HYPERLINK(""https://bad.example"")",2,USD,AWS,b');
     const files = buildBillingExports(buildBillingReport([file]));
     expect(files.html.content).not.toContain('<script>');
     expect(files.html.content).toContain('&lt;script&gt;');

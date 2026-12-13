@@ -11,7 +11,7 @@ const clone = () => JSON.parse(JSON.stringify(generatedView));
 
 describe("CCAC 1.1 React presentation model", () => {
   test("keeps the visible dashboard on the canonical view without legacy financial imports", () => {
-    const appSource = fs.readFileSync(path.resolve(__dirname, "../App.js"), "utf8");
+    const appSource = fs.readFileSync(path.resolve(__dirname, "../App.jsx"), "utf8");
     expect(appSource).toContain('from "./lib/ccac11PresentationModel"');
     expect(appSource).not.toMatch(/getCloudCapitalReport|getIllustrativeSpendScenario|ccac-dashboard-view\.generated\.json/);
     expect(appSource).not.toMatch(/73%|27%|avoidable run rate|monthly opportunity/i);
