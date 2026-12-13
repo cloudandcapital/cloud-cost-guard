@@ -8,7 +8,7 @@ import * as exampleModel from '../../lib/ccac11PresentationModel';
 
 // Layout and SVG rendering are covered by the browser suite. Exercise real file parsing,
 // report construction and application state here without a layout engine or network.
-// CRA's Jest resolver predates conditional package exports. Supply Radix's
+// The Jest 27 resolver predates conditional package exports. Supply Radix's
 // production diagnostic flag while retaining its real interactive components.
 jest.mock('@radix-ui/primitive/is-development', () => ({ IS_DEVELOPMENT: false }), { virtual: true });
 jest.mock('../../lib/billing/pipeline', () => ({

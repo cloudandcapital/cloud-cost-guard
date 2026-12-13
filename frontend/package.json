@@ -65,16 +65,17 @@
     "vaul": "^1.1.2"
   },
   "scripts": {
-    "start": "craco start",
-    "build": "craco build",
-    "test": "craco test",
+    "start": "vite",
+    "build": "npm run lint && vite build",
+    "test": "jest",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
     "test:api": "node --test ../scripts/lumen-handler.test.cjs",
     "test:production-mount": "node --test ../scripts/production-mount.test.cjs",
     "prestart": "node ../scripts/prepare_billing_runtime.cjs",
     "prebuild": "node ../scripts/prepare_billing_runtime.cjs",
-    "test:pipeline": "node --test ../scripts/billing-runtime.test.mjs"
+    "test:pipeline": "node --test ../scripts/billing-runtime.test.mjs",
+    "lint": "eslint src --ext .js,.jsx --max-warnings=0"
   },
   "browserslist": {
     "production": [
@@ -89,23 +90,25 @@
     ]
   },
   "devDependencies": {
-    "@craco/craco": "^7.1.0",
+    "@babel/core": "7.29.7",
+    "@babel/preset-env": "7.29.7",
+    "@babel/preset-react": "7.29.7",
     "@playwright/test": "1.62.1",
     "autoprefixer": "^10.4.20",
+    "babel-jest": "27.5.1",
     "eslint": "8.57.0",
+    "eslint-config-react-app": "7.0.1",
     "eslint-plugin-import": "2.31.0",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-react": "7.37.4",
     "eslint-plugin-react-hooks": "^4.6.0",
     "globals": "15.15.0",
+    "jest": "27.5.1",
+    "jest-environment-jsdom": "27.5.1",
     "postcss": "^8.4.49",
     "pyodide": "0.29.4",
-    "react-scripts": "5.0.1",
-    "tailwindcss": "^3.4.17"
-  },
-  "overrides": {
-    "sockjs@0.3.24": {
-      "websocket-driver": "0.8.3"
-    }
+    "react-app-polyfill": "3.0.0",
+    "tailwindcss": "^3.4.17",
+    "vite": "8.4.2"
   }
 }

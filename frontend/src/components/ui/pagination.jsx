@@ -32,6 +32,7 @@ PaginationItem.displayName = "PaginationItem"
 const PaginationLink = ({
   className,
   isActive,
+  children,
   size = "icon",
   ...props
 }) => (
@@ -41,7 +42,9 @@ const PaginationLink = ({
       variant: isActive ? "outline" : "ghost",
       size,
     }), className)}
-    {...props} />
+    {...props}>
+    {children}
+  </a>
 )
 PaginationLink.displayName = "PaginationLink"
 
