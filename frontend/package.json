@@ -102,5 +102,10 @@
     "pyodide": "0.29.4",
     "react-scripts": "5.0.1",
     "tailwindcss": "^3.4.17"
+  },
+  "overrides": {
+    "sockjs@0.3.24": {
+      "websocket-driver": "0.8.3"
+    }
   }
 }
