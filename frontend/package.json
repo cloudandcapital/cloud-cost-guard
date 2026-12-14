@@ -95,7 +95,7 @@
     "@babel/preset-react": "7.29.7",
     "@playwright/test": "1.62.1",
     "autoprefixer": "^10.4.20",
-    "babel-jest": "27.5.1",
+    "babel-jest": "30.5.2",
     "eslint": "8.57.0",
     "eslint-config-react-app": "7.0.1",
     "eslint-plugin-import": "2.31.0",
@@ -103,8 +103,8 @@
     "eslint-plugin-react": "7.37.4",
     "eslint-plugin-react-hooks": "^4.6.0",
     "globals": "15.15.0",
-    "jest": "27.5.1",
-    "jest-environment-jsdom": "27.5.1",
+    "jest": "30.5.2",
+    "jest-environment-jsdom": "30.5.2",
     "postcss": "^8.4.49",
     "pyodide": "0.29.4",
     "react-app-polyfill": "3.0.0",
@@ -112,8 +112,21 @@
     "vite": "8.4.2"
   },
   "overrides": {
-    "http-proxy-agent@4.0.1": {
-      "@tootallnate/once": "2.0.1"
+    "@jest/reporters@30.5.2": {
+      "glob": "14.0.9"
+    },
+    "jest-config@30.5.2": {
+      "glob": "14.0.9"
+    },
+    "jest-runtime@30.5.2": {
+      "glob": "14.0.9"
+    },
+    "test-exclude@7": {
+      "glob": "14.0.9",
+      "minimatch": "11.0.13"
+    },
+    "file-entry-cache@6.0.1": {
+      "flat-cache": "4.0.1"
     }
   }
 }
