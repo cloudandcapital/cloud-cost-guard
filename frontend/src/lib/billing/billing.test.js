@@ -214,9 +214,10 @@ describe('report, exports and Lumen share uploaded evidence', () => {
   test('billing pages contain no analytics capture script', () => {
     const html = fs.readFileSync(path.join(__dirname, '../../../index.html'), 'utf8');
     expect(html).not.toMatch(/posthog|analytics/i);
-    const scripts = [...html.matchAll(/<script[^>]*src="([^"]+)"[^>]*><\/script>/g)];
-    expect(scripts.map(match => match[1])).toEqual(['/color-mode-head.js', '/src/index.jsx']);
-    expect((html.match(/<script\b/gi) || []).length).toBe(2);
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    const scripts = Array.from(page.querySelectorAll('script'));
+    expect(scripts.map(script => script.getAttribute('src'))).toEqual(['/color-mode-head.js', '/src/index.jsx']);
+    expect(scripts.every(script => !script.textContent.trim())).toBe(true);
     const theme = fs.readFileSync(path.join(__dirname, '../../../public/color-mode-head.js'), 'utf8');
     expect(theme).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|posthog|analytics/i);
     expect(html).toContain('no-referrer');
