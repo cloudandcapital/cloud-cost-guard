@@ -29,8 +29,9 @@ Original CSV text enters the worker as JSON data. A fixed Python function builds
 the producer artifacts, checks the released CCAC schemas/semantics, checks the
 actual manifest/run and exact catalog ownership, then projects amounts to decimal
 strings. Charts use numbers only for geometry. Guard formats and renders values;
-it does not sum costs, shares or comparisons. Python's temporary files live in
-the worker's memory filesystem. Success, error, timeout, cancellation, replacement
+it does not sum costs, shares or comparisons. The browser and native test paths validate
+artifacts entirely in memory. Native tests use a separate result pipe and reject
+unexpected console output. Success, error, timeout, cancellation, replacement
 or navigation terminates the worker. Reports remain in tab memory until cleared.
 
 Evidence JSON downloads include the exact canonical artifact strings, report and

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import nativeBilling from './native-billing.cjs';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 
@@ -32,7 +32,7 @@ function dailyFocus(service, baseline=100, observed=250) {
 }
 function nativeAndBrowser(payload) {
   const browser=run(payload);
-  const native=JSON.parse(execFileSync('python',[path.join(root,'scripts/run_billing_pipeline.py')],{input:JSON.stringify(payload),maxBuffer:32*1024*1024}));
+  const native = nativeBilling(payload);
   assert.deepEqual(browser,native);
   return browser;
 }
@@ -64,7 +64,7 @@ test('earlier corrections retain exact totals without suppressing in-window spik
   rows.push('2026-08-20,2026-08-21,EC2,-10,USD,2026-09-01,2026-10-01,Correction');
   const payload={...identity,current:[{name:'correction.csv',text:header+rows.join('\n')}]};
   const browser=run(payload);
-  const native=JSON.parse(execFileSync('python',[path.join(root,'scripts/run_billing_pipeline.py')],{input:JSON.stringify(payload),maxBuffer:32*1024*1024}));
+  const native = nativeBilling(payload);
   assert.deepEqual(browser,native);
   assert.equal(browser.presentation.current.net,'3140');
   assert.equal(browser.presentation.current.rows.length,31);
@@ -80,7 +80,7 @@ test('possible summary warning preserves all records and matches native evidence
   const text='Date,Service,Cost,Currency\n2026-09-02,EC2,100,USD\n2026-09-02,S3,20,USD\n2026-09-02,Tax,9.60,USD\n2026-09-02,All items combined,129.60,USD';
   const payload={...identity,current:[{name:'bill.csv',text}]};
   const browser=run(payload);
-  const native=JSON.parse(execFileSync('python',[path.join(root,'scripts/run_billing_pipeline.py')],{input:JSON.stringify(payload),maxBuffer:32*1024*1024}));
+  const native = nativeBilling(payload);
   assert.deepEqual(browser,native);
   assert.equal(browser.presentation.current.net,'259.2');
   assert.equal(browser.presentation.current.rows.length,4);
@@ -91,7 +91,7 @@ test('possible summary warning preserves all records and matches native evidence
 test('browser Python runs the actual pipeline and exactly matches native artifacts', () => {
   const payload = {...identity, current:[fixture('current')], previous:[fixture('previous')]};
   const browser = run(payload);
-  const native = JSON.parse(execFileSync('python', [path.join(root,'scripts/run_billing_pipeline.py')], {input:JSON.stringify(payload),maxBuffer:32*1024*1024}));
+  const native = nativeBilling(payload);
   assert.deepEqual(browser,native);
   assert.equal(browser.presentation.current.net,'1310.125');
   assert.equal(browser.presentation.comparison.delta,'313.525');
@@ -127,7 +127,7 @@ test('precise provider input keeps exact native/WASM artifacts and UTC evidence'
   const text = gunzipSync(fs.readFileSync(path.join(root, 'tests/fixtures/provider-inputs/focus-sample-1000.csv.gz'))).toString('utf8');
   const payload = {...identity, current:[{name:'focus-sample-1000.csv.gz',text}], options:{current:{timestampBasis:'UTC'}}};
   const browser = run(payload);
-  const native = JSON.parse(execFileSync('python', [path.join(root,'scripts/run_billing_pipeline.py')], {input:JSON.stringify(payload),maxBuffer:32*1024*1024}));
+  const native = nativeBilling(payload);
   assert.deepEqual(browser, native);
   assert.equal(browser.presentation.current.net, '20.52022672899');
   assert.equal(browser.presentation.current.rows.length, 1000);
@@ -146,7 +146,7 @@ test('Google invoice month and exact signed rows match native canonical artifact
   const text = fs.readFileSync(path.join(root, 'tests/fixtures/provider-inputs/google-cost-table-document.csv'), 'utf8');
   const payload = {...identity, current:[{name:'google.csv',text}], options:{current:{googleCostTable:{month:'2026-09',currency:'USD',confirmed:true}}}};
   const browser = run(payload);
-  const native = JSON.parse(execFileSync('python', [path.join(root,'scripts/run_billing_pipeline.py')], {input:JSON.stringify(payload),maxBuffer:32*1024*1024}));
+  const native = nativeBilling(payload);
   assert.deepEqual(browser, native);
   assert.equal(browser.presentation.current.net, '108.830007');
   assert.equal(browser.presentation.current.rows.length, 6);
@@ -159,7 +159,7 @@ test('published Microsoft minute-precision export matches exact native artifacts
   const text = gunzipSync(fs.readFileSync(path.join(root, 'tests/fixtures/provider-inputs/microsoft-ea-focus-1000.csv.gz'))).toString('utf8');
   const payload = {...identity, current:[{name:'azure.csv.gz',text}]};
   const browser = run(payload);
-  const native = JSON.parse(execFileSync('python', [path.join(root,'scripts/run_billing_pipeline.py')], {input:JSON.stringify(payload),maxBuffer:32*1024*1024}));
+  const native = nativeBilling(payload);
   assert.deepEqual(browser, native);
   assert.equal(browser.presentation.current.net, '83.346183636400141');
   assert.equal(browser.presentation.current.rows.length, 1000);
@@ -172,7 +172,7 @@ test('audit controls and labelled daily average survive the actual WebAssembly p
   const text = 'Invoice total,5000\nService description,Cost type,Unrounded cost,Cost\nCompute,Usage,50.004,50\nCompute,Usage,50.004,50\n,Tax,9,9\n,Total,,109.01';
   const payload = {...identity,current:[{name:'audit-google.csv',text}],options:{current:{googleCostTable:{month:'2026-09',currency:'USD',confirmed:true},duplicatePolicy:'keep'}}};
   const browser = run(payload);
-  const native = JSON.parse(execFileSync('python', [path.join(root,'scripts/run_billing_pipeline.py')], {input:JSON.stringify(payload),maxBuffer:32*1024*1024}));
+  const native = nativeBilling(payload);
   assert.deepEqual(browser,native);
   assert.equal(browser.presentation.current.net,'109.008');
   assert.equal(browser.presentation.current.dailyAverage,'3.6336');

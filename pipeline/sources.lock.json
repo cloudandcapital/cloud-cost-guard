@@ -61,7 +61,7 @@
     },
     {
       "repository": "https://github.com/cloudandcapital/tech-spend-command-center",
-      "revision": "0e5b27eda8fc3b427375e6bb11c990a176b59d4c",
+      "revision": "611231a3cade292bd0e0c60b4186567801e8e9f5",
       "uncommitted": false,
       "files": {
         "tech_spend_command_center/__init__.py": {
@@ -70,7 +70,7 @@
         },
         "tech_spend_command_center/trusted.py": {
           "path": "tech_spend_command_center/trusted.py",
-          "sha256": "c659533de831badf16d173eb0aca1741e37566ba73fd9dc6fe5537a2ba2d7c0f"
+          "sha256": "ad8a3613f675f4215bbc73dd07209249a02b5b9f786a8b0f81171d0a436af60b"
         },
         "tech_spend_command_center/ccac11.py": {
           "path": "tech_spend_command_center/ccac11.py",
@@ -78,7 +78,7 @@
         },
         "tech_spend_command_center/billing.py": {
           "path": "tech_spend_command_center/billing.py",
-          "sha256": "383ba72ef9baa9a513e471f28e290ee3a428c47603b7e03ca0a9e1d6fb2b5259"
+          "sha256": "adae9034f30414ff4b12c7abcbc837700ba1a92ae269be2731463766fd303f6e"
         },
         "LICENSE": {
           "path": "licenses/tech-spend-command-center.txt",
