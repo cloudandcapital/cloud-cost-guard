@@ -26,10 +26,19 @@ async function verifyTransfer(bundle) {
   }
 }
 
+function toolsUnavailable() {
+  const error = new Error('The analysis tools couldn’t load. Check your connection and try again. Your data stayed on this device.');
+  error.code = 'TOOLS_UNAVAILABLE';
+  return error;
+}
+
 export function runBillingPipeline(current, previous = [], options = {}, { signal, onProgress, mode = 'real' } = {}) {
   if (typeof crypto === 'undefined' || !crypto.subtle) return Promise.reject(new Error('Open Cloud Cost Guard over HTTPS so this browser can verify the report integrity. Your billing data has not been sent anywhere.'));
   return new Promise((resolve, reject) => {
-    const worker = new Worker('/billing-pipeline/worker.js');
+    let worker;
+    try { worker = new Worker('/billing-pipeline/worker.js'); }
+    catch { reject(toolsUnavailable()); return; }
+    let reviewing = false;
     let settled = false;
     const finish = (error, result) => {
       if (settled) return;
@@ -40,14 +49,19 @@ export function runBillingPipeline(current, previous = [], options = {}, { signa
       if (error) reject(error); else resolve(result);
     };
     const abort = () => finish(new DOMException('Analysis cancelled', 'AbortError'));
-    const timeout = setTimeout(() => finish(new Error('This bill took too long to analyze on this device. Try fewer CSV parts or a shorter period. Your data stayed on your device.')), 120000);
+    const timeout = setTimeout(() => finish(reviewing
+      ? new Error('This bill took too long to analyze on this device. Try fewer CSV parts or a shorter period. Your data stayed on your device.')
+      : toolsUnavailable()), 120000);
     signal?.addEventListener('abort', abort, { once: true });
     if (signal?.aborted) { abort(); return; }
-    worker.onerror = () => finish(new Error('The local analysis tools could not start. Please reload and try again.'));
+    worker.onerror = () => finish(reviewing ? new Error('The local analysis could not finish. Please try again.') : toolsUnavailable());
     worker.onmessage = async ({ data }) => {
       if (settled) return;
-      if (data.type === 'progress') onProgress?.(data.message);
-      if (data.type === 'error') finish(new Error(data.message));
+      if (data.type === 'progress') {
+        reviewing = Boolean(data.reviewing);
+        onProgress?.(data.message);
+      }
+      if (data.type === 'error') finish(data.code === 'TOOLS_UNAVAILABLE' ? toolsUnavailable() : new Error(data.message));
       if (data.type === 'result') {
         try { await verifyTransfer(data.bundle); finish(null, presentBillingBundle(data.bundle)); }
         catch (error) { finish(error); }

@@ -169,3 +169,60 @@ button,input,select,textarea{font-family:inherit}
 .billing-inline-arrow{display:inline-block;vertical-align:-.125em;flex-shrink:0}
 .billing-hint-ending{white-space:nowrap}
 .billing-sample-banner button{display:inline-flex;align-items:center;gap:4px}
+
+/* The shared illustration and typography are local to this app. */
+@font-face{font-family:CCBodoni;font-weight:bold;font-style:normal;font-display:swap;src:url("/cafe/bodoni-bold.ttf") format("truetype")}
+@font-face{font-family:CCDisplay;font-weight:400;font-style:normal;font-display:swap;src:url("/cafe/playfair-regular.ttf") format("truetype")}
+@font-face{font-family:CCDisplay;font-weight:400;font-style:italic;font-display:swap;src:url("/cafe/playfair-italic.ttf") format("truetype")}
+@font-face{font-family:CCSans;font-weight:400;font-style:normal;font-display:swap;src:url("/cafe/dm-sans-regular.ttf") format("truetype")}
+@font-face{font-family:CCSans;font-weight:700;font-style:normal;font-display:swap;src:url("/cafe/dm-sans-bold.ttf") format("truetype")}
+@media screen{
+:root {--cc-serif: CCDisplay,Georgia,serif;--cc-sans: CCSans,Arial,sans-serif;--cc-brand: CCBodoni,Georgia,serif;--cc-green:#005431;--cc-line:#e39245;--cc-blush:#fce7e5;--cc-paper:#fff6ed}
+:root[data-color-mode="dark"] {--cc-green:#bce1c8;--cc-line:#ae7950;--cc-blush:#452e31;--cc-paper:#211f1d}
+.cafe-art {display:block;width:100%;aspect-ratio:1;pointer-events:none;background:url("/cafe/desk.webp") 100% 0 / 300% 200% no-repeat;filter:brightness(1.032);mix-blend-mode:darken}
+:root[data-color-mode="dark"] .cafe-art{display:none}
+:root:not([data-color-mode="dark"]) {--theme-bg:var(--cc-paper);--theme-ink:#15140f;--theme-green:#005431;--theme-forest-panel:#005431;--theme-rose-panel:var(--cc-blush);--theme-muted:#544a40;--theme-sage-panel:#e5ede1}
+body .billing-app,body .billing-dashboard {font-family:var(--cc-sans)}
+.billing-app .billing-header {border-bottom:1px solid var(--cc-line)}
+.billing-app .billing-wordmark .billing-wordmark-name {font:700 clamp(1.25rem,2.15vw,1.8rem)/1.08 var(--cc-brand);letter-spacing:-.05em}
+.billing-app .billing-wordmark span:last-child {font:700 clamp(.5rem,.7vw,.61rem)/1.3 var(--cc-sans);letter-spacing:.12em}
+.billing-app .billing-brand-lockup h1,.billing-dashboard .brand-title {font:400 clamp(1.4rem,2.25vw,2rem)/1.13 var(--cc-serif);letter-spacing:-.036em}
+.billing-app .billing-intro {grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:3%;padding:clamp(1.6rem,3.5vw,3.2rem) 0}
+.billing-app .billing-intro h2 {font:400 clamp(3rem,5.5vw,5rem)/1.08 var(--cc-serif);letter-spacing:-.044em;text-wrap:balance}
+.billing-app .billing-intro h2 em {color:var(--cc-green)}
+.billing-app .billing-intro .billing-intro-art {display:block;margin:auto;width:min(84%,20rem);height:auto;min-height:0;aspect-ratio:1;overflow:visible}
+.billing-app .billing-intro>div>p:not(.billing-eyebrow){line-height:1.5;font-size:clamp(1.03rem,1.6vw,1.29rem);max-width:52ch}
+.billing-app .billing-step-heading h3,.billing-dashboard .section-heading h2 {font:400 clamp(1.55rem,2.5vw,2.25rem)/1.14 var(--cc-serif);letter-spacing:-.03em}
+.billing-app .billing-upload-card {box-shadow:none;border-radius:12px}
+.billing-app .billing-footer {border-top:1px solid var(--cc-line);justify-content:center;align-items:center;flex-direction:column;gap:.45rem;text-align:center}
+.billing-app .billing-footer a,.cc-report-links a {display:inline-flex;min-height:44px;align-items:center;color:var(--cc-green);font-size:1rem;text-decoration:underline;text-underline-offset:.18em}
+.billing-app .billing-footer nav,.cc-report-links {display:flex;gap:.25em 1.75em;flex-wrap:wrap;justify-content:center;align-items:center}
+.billing-app .billing-intro .guard-paths {display:flex;align-items:center;flex-wrap:wrap;gap:0 1.3em;margin-top:.5rem}
+.guard-paths a {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.18em;color:var(--cc-green);font-weight:600;font-size:1rem}
+.billing-dashboard .nav-header .brand-title {line-height:1.12}
+:root[data-color-mode="dark"] .billing-app .billing-intro .billing-intro-art {display:none}
+:root[data-color-mode="dark"] .billing-app .billing-intro {grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px) {
+ .billing-app .billing-intro {display:block;position:relative}
+ .billing-app .billing-intro h2{font-size:clamp(2rem,7.4vw,3.4rem);max-width:75%;text-wrap:pretty;margin-bottom:1rem}
+ .billing-app .billing-intro .billing-intro-art{position:absolute;right:0;top:1.65rem;width:min(22%,7.5rem)}
+ .billing-app .billing-wordmark .billing-wordmark-name {font-size:clamp(1.03rem,4.2vw,1.46rem)}
+ .billing-app .billing-brand-lockup h1 {font-size:1.17rem}
+ :root[data-color-mode="dark"] .billing-app .billing-intro h2{max-width:none}
+}
+@media(max-width:400px){.billing-app .billing-wordmark span:last-child{white-space:normal}}
+
+
+}
+
+.billing-instructions > summary { min-height: 32px; padding-block: 5px; }
+
+.brand-deck span {opacity:1}
+
+.billing-intro .guard-sample {display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem;margin:1.15rem 0 0}
+.billing-intro .guard-sample-button {display:inline-flex;align-items:center;gap:.75rem;min-height:46px;padding:.68rem 1.1rem;border:1px solid transparent;border-radius:6px;color:var(--cc-paper);background:var(--cc-green);font:700 1rem/1.3 var(--cc-sans);cursor:pointer}
+.billing-intro .guard-sample-button:hover:not(:disabled) {text-decoration:underline;text-underline-offset:.22em}
+.billing-intro .guard-sample-button:focus-visible {outline:3px solid var(--cc-green);outline-offset:4px}
+.billing-intro .guard-sample-button:disabled {cursor:wait}
+.billing-intro #sample-note {font:400 1rem/1.4 var(--cc-sans);color:var(--theme-muted)}
+.billing-intro .billing-privacy-pill {margin-top:1rem}

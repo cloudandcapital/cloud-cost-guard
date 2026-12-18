@@ -7,7 +7,7 @@ export function BillingInstructions({ onAdvancedExample }) {
   return <details className="billing-instructions">
     <summary>What can I upload?<ChevronDown size={18} strokeWidth={1.5} aria-hidden="true"/></summary>
     <div className="billing-instruction-body">
-      <h3>Choose a supported billing export</h3>
+      <h3>Which file do I need?</h3>
       <p>A FOCUS export standardizes billing columns across providers. We read its <strong>BilledCost</strong> column, not EffectiveCost or ListCost. This is a billed-cost review, without amortization or currency conversion.</p>
       <div className="billing-format-grid"><div><strong>Simple CSV · 4 required columns</strong><code>Date,Service,Cost,Currency</code><p>Dates use YYYY-MM-DD. Costs use a decimal point; credits are negative. For monthly totals, use the 1st as Date and the next month’s 1st as EndDate. Leave out summary lines such as Invoice total, Total charges and Subtotal so they are not counted twice. Add Provider and a unique RecordId when you have them.</p><a href="/billing/template.csv" download>Download the blank template</a></div><div><strong>FOCUS CSV · 5 required columns</strong><code>ChargePeriodStart, ChargePeriodEnd,<br/>ServiceName, BilledCost, BillingCurrency</code><p>Use UTC timestamps or YYYY-MM-DD. ChargePeriodEnd is exclusive. ProviderName and a stable RecordId are optional. BillingPeriodStart/End keep invoice comparisons separate from earlier usage corrections.</p><a href="/billing/focus-example.csv" download>Download a FOCUS example</a></div></div>
       <h3>Get your billing records</h3>
@@ -17,7 +17,7 @@ export function BillingInstructions({ onAdvancedExample }) {
         <li><strong>Google Cloud:</strong> open Billing → Cost table, choose your invoice month, reset filters and set Group by to No grouping. Include Service description, Cost type and Unrounded cost, then download CSV. Choose it here and confirm the invoice month and billing currency. Credits and taxes stay in the review; a Total row is checked separately. English column names are supported. <a href="https://docs.cloud.google.com/billing/docs/how-to/cost-table" target="_blank" rel="noreferrer">Google instructions ↗</a></li>
         <li><strong>Other exports:</strong> copy the date, service, signed billed cost, and currency into the simple template. Check that credits and taxes match the source bill. Cost Explorer summary tables, native CUR, generic Azure usage exports, Google BigQuery exports that do not use FOCUS columns, PDFs, Excel, ZIP, and Parquet need conversion first; they are not read automatically.</li>
       </ul>
-      <p>Select <strong>all CSV parts from one export run</strong> for the current period, then an earlier run for a comparison. A partial export produces a partial total. Use the same accounts, cost basis, currency, and comparable dates for both.</p>
+      <p>Select <strong>all CSV parts from one export run</strong> for the current period, then an earlier run for a comparison. If one part is missing, its charges will be missing from the total too. Use the same accounts, cost basis, currency, and comparable dates for both.</p>
       <p>Choose CSV or Gzip CSV (.csv.gz). Each period supports up to 20 files, 10 MB combined before and after decompression, 50,000 rows, 1,000 service groups, and 366 days. Costs keep up to 18 decimal places without rounding. Repeated stable IDs count once; conflicting IDs stop the upload. Identical rows without IDs need your choice. Extra columns are not analyzed, but are checked when detecting duplicates.</p>
       <p>Wide provider files can reach 10 MB well before 50,000 rows. Export a smaller account scope or reporting window if needed; do not drop random parts and treat the remaining total as your whole bill.</p>
       <p>If timestamps have no timezone, we ask you to confirm UTC before continuing. Confirm only when your export uses UTC; otherwise export explicit UTC timestamps. Your choice is recorded in the report and evidence download.</p>
@@ -98,7 +98,7 @@ export default function BillingUpload({ onAnalyze, onExample, onAdvancedExample,
         if (parsed.some(file => file.needsDateCheck)) setMonthlyCheck({ kind, files, importOptions });
         else (kind === 'current' ? setCurrent : setPrevious)(parsed);
       }
-    } catch (err) { if (id === request.current) { setFileError(kind); if (err.code === 'GOOGLE_COST_TABLE_REQUIRED') setGoogleCheck({ kind, files, details: err.details }); else { setError(err.message); if (err.code === 'TIMEZONE_REQUIRED') setTimezoneCheck({ kind, files, importOptions }); } } }
+    } catch (err) { if (id === request.current) { setFileError(kind); if (err.code === 'GOOGLE_COST_TABLE_REQUIRED') setGoogleCheck({ kind, files, details: err.details }); else { setError(err); if (err.code === 'TIMEZONE_REQUIRED') setTimezoneCheck({ kind, files, importOptions }); } } }
     finally { if (id === request.current) setLoading(false); }
   };
   const analyze = async (event) => {
@@ -113,20 +113,35 @@ export default function BillingUpload({ onAnalyze, onExample, onAdvancedExample,
       const options = { current: currentOptions, previous: previousOptions };
       const report = await runBillingPipeline(current, previous, options, { signal: controller.signal, onProgress: setProgress });
       if (id === request.current) onAnalyze(report, { current, previous, options });
-    } catch (err) { if (id === request.current && err.name !== 'AbortError') setError(err.message); }
+    } catch (err) { if (id === request.current && err.name !== 'AbortError') setError(err); }
     finally { if (id === request.current) { setLoading(false); setProgress(''); } }
   };
+  const unavailable = error?.code === 'TOOLS_UNAVAILABLE';
   return <main className="billing-main" data-testid="billing-upload">
-    <section className="billing-intro"><div className="billing-intro-copy"><h2>Let’s make sense<br className="billing-desktop-break"/> of your cloud bill.</h2><p>See where your money went and what changed.</p><div className="billing-privacy-pill"><LockKeyhole size={20} strokeWidth={1.5} aria-hidden="true"/>On your device. No cloud login needed.</div></div><div className="billing-intro-art" aria-hidden="true"><img src="/brand/cloud-cost-guard-glass-v1.png" width="1586" height="992" alt="" fetchPriority="high" decoding="async"/></div></section>
-    <form onSubmit={analyze} className="billing-upload-card" aria-label="Review my cloud bill">
+    <section className="billing-intro">
+      <div className="billing-intro-copy">
+        <h2>What changed on <em>your cloud bill?</em></h2>
+        <p>One bill shows where the money went. Add an earlier bill to see which services changed the most.</p>
+        <div className="guard-sample">
+          <button type="button" className="guard-sample-button" onClick={onExample} disabled={loading} aria-describedby="sample-note">
+            Try an example <ArrowRight size={18} aria-hidden="true"/>
+          </button>
+          <span id="sample-note">Two sample bills. No upload needed.</span>
+        </div>
+        {exampleProgress && <p className="billing-check-note" role="status">{exampleProgress} The invented bills use the same local review as your files.</p>}
+        {exampleError && <p className="billing-error" role="alert">{exampleError} You can try the example again or choose your own file.</p>}
+        <div className="billing-privacy-pill"><LockKeyhole size={20} strokeWidth={1.5} aria-hidden="true"/>On your device. No cloud login needed.</div>
+        <div className="guard-paths"><a href="#bill-inputs">Choose your files</a><a href="https://cloudandcapital.com/insights/using-cloud-cost-guard" target="_blank" rel="noopener noreferrer">Walk through a bill</a></div>
+      </div>
+      <div className="billing-intro-art" aria-hidden="true"><span className="cafe-art"/></div>
+    </section>
+    <form id="bill-inputs" onSubmit={analyze} className="billing-upload-card" aria-label="Review my cloud bill">
       <div className="billing-upload-grid"><PeriodInput kind="current" files={current} options={currentOptions} onOptions={setCurrentOptions} onFiles={selectFiles} loading={loading}/><PeriodInput kind="previous" files={previous} options={previousOptions} onOptions={setPreviousOptions} onFiles={selectFiles} loading={loading}/></div>
       {googleCheck && <GoogleCostTableCheck check={googleCheck} loading={loading} onConfirm={googleCostTable => selectFiles(googleCheck.kind, googleCheck.files, { googleCostTable })} onCancel={() => { setGoogleCheck(null); setFileError(null); }}/>}
       {monthlyCheck && <section className="billing-source-check" aria-labelledby="monthly-date-check"><h3 id="monthly-date-check">Are these monthly totals?</h3><p>These template rows are dated on the 1st with no EndDate. Choose what they cover so a month is not shown as one day.</p><div className="billing-submit-row"><button type="button" className="billing-secondary" disabled={loading} onClick={() => selectFiles(monthlyCheck.kind, monthlyCheck.files, { ...monthlyCheck.importOptions, simpleDateBasis: 'monthly' })}>They cover the whole month</button><button type="button" className="billing-link-button" disabled={loading} onClick={() => selectFiles(monthlyCheck.kind, monthlyCheck.files, { ...monthlyCheck.importOptions, simpleDateBasis: 'daily' })}>They are one-day records</button></div></section>}
-      {error && <div className="billing-error" ref={errorRef} tabIndex={-1} role="alert"><strong>Let’s check that file</strong><p>{error}</p>{timezoneCheck && <div className="billing-timezone-check"><p>Check the export’s timezone before continuing. We won’t change your source file.</p><button type="button" className="billing-link-button" disabled={loading} onClick={() => selectFiles(timezoneCheck.kind, timezoneCheck.files, { ...timezoneCheck.importOptions, timestampBasis: 'UTC' })}>Yes, these timestamps are UTC</button></div>}<span>No report has been created from this selection. {onCancel ? 'Your earlier report is available with “Back to report”.' : 'You can fix the file or choose another one.'}</span>{fileError === 'previous' && <div><button type="button" className="billing-link-button" onClick={() => { setError(''); setFileError(null); setTimezoneCheck(null); }}>Remove invalid comparison selection</button></div>}</div>}
-      {progress && <p className="billing-check-note" role="status">{progress} The first review downloads the tools; your billing records stay on your device.</p>}
-      {exampleProgress && <p className="billing-check-note" role="status">{exampleProgress} The invented bills use the same local review as your files.</p>}
-      {exampleError && <p className="billing-error" role="alert">{exampleError} You can try the example again or choose your own file.</p>}
-      <div className="billing-submit-row"><button type="submit" className="billing-primary" disabled={!current.length || loading || !!fileError || !!monthlyCheck}>{loading ? (progress ? 'Reviewing your bill…' : 'Reading your files…') : 'Review my bill'}<ArrowRight size={17} aria-hidden="true"/></button><button className="billing-link-button" type="button" disabled={!!exampleProgress} onClick={onExample}>Try an example</button>{onCancel && <button className="billing-link-button" type="button" onClick={onCancel}>Back to report</button>}</div>
+      {error && <div className="billing-error" ref={errorRef} tabIndex={-1} role="alert"><strong>{unavailable ? 'Your review couldn’t start' : 'Let’s check that file'}</strong><p>{error.message}</p>{timezoneCheck && <div className="billing-timezone-check"><p>Check the export’s timezone before continuing. We won’t change your source file.</p><button type="button" className="billing-link-button" disabled={loading} onClick={() => selectFiles(timezoneCheck.kind, timezoneCheck.files, { ...timezoneCheck.importOptions, timestampBasis: 'UTC' })}>Yes, these timestamps are UTC</button></div>}<span>{unavailable ? 'Your files are still selected. Choose “Review my bill” to retry.' : 'No report has been created from this selection.'} {onCancel ? 'Your earlier report is available with “Back to report”.' : !unavailable && 'You can fix the file or choose another one.'}</span>{fileError === 'previous' && <div><button type="button" className="billing-link-button" onClick={() => { setError(''); setFileError(null); setTimezoneCheck(null); }}>Remove invalid comparison selection</button></div>}</div>}
+      {progress && <p className="billing-check-note" role="status">{progress} Your billing records stay on your device.</p>}
+      <div className="billing-submit-row"><button type="submit" className="billing-primary" disabled={!current.length || loading || !!fileError || !!monthlyCheck}>{loading ? (progress ? 'Reviewing your bill…' : 'Reading your files…') : 'Review my bill'}<ArrowRight size={17} aria-hidden="true"/></button>{onCancel && <button className="billing-link-button" type="button" onClick={onCancel}>Back to report</button>}</div>
       <div className="billing-upload-support"><p>FOCUS exports, Google Cost table or the simple CSV template.</p><a href="/billing/template.csv" download><Download size={18} strokeWidth={1.5} aria-hidden="true"/>Download template</a><BillingInstructions onAdvancedExample={onAdvancedExample}/></div>
       <p className="billing-smallprint">Up to 10 MB and 50,000 rows per period. Files, results, and Lumen questions stay in this tab. Reloading or closing it clears them. Download a report to keep it.</p>
     </form>

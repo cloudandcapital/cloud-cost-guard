@@ -177,8 +177,8 @@ export function Dashboard({ report, onReplace, onClear, onExample }) {
       <header className="nav-header" data-testid="dashboard-header">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
-            <img src={logo} alt="Cloud & Capital" className="brand-logo" />
-            <div className="leading-tight"><h1 className="brand-title">{report ? "Cloud Cost Guard" : "Cloud+ Cost Guard"}</h1><p className="brand-deck">{report ? "Your cloud billing dashboard" : <>Canonical technology spend decision support <span>· Illustrative</span></>}</p></div>
+            <a href="https://cloudandcapital.com/" target="_blank" rel="noopener noreferrer" aria-label="Cloud and Capital home, opens in a new tab"><img src={logo} alt="Cloud & Capital" className="brand-logo" /></a>
+            <div className="leading-tight"><h1 className="brand-title">{report ? "Cloud Cost Guard" : "Cloud+ Cost Guard"}</h1><p className="brand-deck">{report ? "Your cloud billing dashboard" : <>Cloud, AI and software spending <span>· Illustrative</span></>}</p></div>
           </div>
           <div className="header-actions">
             <ColorModeToggle />
@@ -242,7 +242,7 @@ export function Dashboard({ report, onReplace, onClear, onExample }) {
             <TabsContent value="clouds" className="space-y-6"><BillingClouds report={report}/></TabsContent>
             <TabsContent value="overview" className="space-y-6"><BillingOverview report={report}/></TabsContent>
           </> : <>
-          <TabsContent value="findings" className="space-y-5"><div className="section-heading"><div><div className="eyebrow">Decision queue</div><h2>Canonical Findings</h2><p>Prioritized review with provenance and methodology kept close at hand.</p></div><Badge className="badge-brand">{model.findings.length} findings</Badge></div><div className="finding-list">{model.findings.map((item) => <FindingCard key={item.id} finding={item} onDetails={setFinding} />)}</div></TabsContent>
+          <TabsContent value="findings" className="space-y-5"><div className="section-heading"><div><div className="eyebrow">What to check first</div><h2>Findings from the example</h2><p>Open a finding to see which records support it and how the numbers were calculated.</p></div><Badge className="badge-brand">{model.findings.length} findings</Badge></div><div className="finding-list">{model.findings.map((item) => <FindingCard key={item.id} finding={item} onDetails={setFinding} />)}</div></TabsContent>
 
           <TabsContent value="products" className="space-y-5"><h2 className="section-title">Cloud Services</h2><Card className="kpi-card"><CardContent className="pt-6"><ResponsiveTable label="Cloud service costs"><Table><TableHeader><TableRow><TableHead>Canonical service</TableHead><TableHead>Provider</TableHead><TableHead className="text-right">Reporting-period cost</TableHead></TableRow></TableHeader><TableBody>{model.cloud.services.map((service) => <TableRow key={service.id}><TableCell>{service.dimensions.service}</TableCell><TableCell>{service.dimensions.provider.toUpperCase()}</TableCell><TableCell className="text-right">{money(service.displayValue)}</TableCell></TableRow>)}</TableBody></Table></ResponsiveTable></CardContent></Card></TabsContent>
 
@@ -257,10 +257,10 @@ export function Dashboard({ report, onReplace, onClear, onExample }) {
           <TabsContent value="saas" className="space-y-6"><MetricCard title="Canonical SaaS scope" value={money(model.saas.scope.displayValue)} subtitle={`${periodLabel(model.saas.scope.trace.period)} · same-period allocated spend`} icon={Layers}/><div className="grid grid-cols-1 md:grid-cols-2 gap-6">{model.saas.invoices.map((invoice)=><Card key={invoice.id} className="kpi-card"><CardHeader><CardTitle>{invoice.dimensions.application}</CardTitle><CardDescription>{invoice.dimensions.billing_cadence} supplied invoice evidence</CardDescription></CardHeader><CardContent><div className="text-2xl font-bold">{money(invoice.displayValue)}</div><p className="text-xs text-brand-muted mt-2">{periodLabel(invoice.trace.period)}. This invoice is not added to the canonical SaaS scope.</p></CardContent></Card>)}</div><UnavailableCard title="Combined invoice total" explanation="Annual and quarterly invoice records cover incompatible periods; no canonical combined invoice metric exists." /></TabsContent>
           </>}
         </Tabs>
-        {report && <><BillingDownloads report={report} onDownload={handleExport}/><BillingDataChecks report={report}/><p className="billing-dashboard-help">Want help interpreting your bill? <a href="https://cloudandcapital.com/services">Get a second pair of eyes from Cloud &amp; Capital.</a></p></>}
+        {report && <><BillingDownloads report={report} onDownload={handleExport}/><BillingDataChecks report={report}/><nav className="cc-report-links" aria-label="More from Cloud and Capital"><a href="https://cloudandcapital.com/insights/using-cloud-cost-guard" target="_blank" rel="noopener noreferrer">How to read this report ↗</a><a href="https://cloudandcapital.com/tools" target="_blank" rel="noopener noreferrer">All free tools ↗</a></nav><p className="billing-dashboard-help">Want help interpreting your bill? <a href="https://cloudandcapital.com/services">Get a second pair of eyes from Cloud &amp; Capital.</a></p></>}
+        {!report && !finding && <AskClaude/>}
       </main>
       <FindingModal finding={finding} onClose={() => setFinding(null)} />
-      {!report && !finding && <AskClaude/>}
     </div>
   );
 }

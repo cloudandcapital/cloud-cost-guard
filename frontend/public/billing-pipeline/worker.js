@@ -1,23 +1,54 @@
 /* global loadPyodide */
+// Pyodide 0.29.4 logs a failed streaming instantiation without rejecting
+// loadPyodide. Observe that same request in this single-use worker only.
+// Keep native streaming, avoid a second fetch and restore the API on exit.
+async function loadLocalPython() {
+  const instantiate = WebAssembly.instantiateStreaming;
+  if (!instantiate) throw new Error('WebAssembly streaming unavailable');
+  try {
+    return await new Promise((resolve, reject) => {
+      WebAssembly.instantiateStreaming = (...args) => {
+        const pending = instantiate(...args);
+        pending.catch(reject);
+        return pending;
+      };
+      loadPyodide({ indexURL: new URL('./runtime/', self.location.href).href }).then(resolve, reject);
+    });
+  } finally {
+    WebAssembly.instantiateStreaming = instantiate;
+  }
+}
+
 // This worker runs the existing Python producers. Uploaded values enter Python
 // through a JSON string, never as code. All fetched assets are same-origin code.
 self.onmessage = async ({ data }) => {
-  const progress = (message) => self.postMessage({ type: 'progress', message });
+  let reviewing = false;
+  const progress = (message) => self.postMessage({ type: 'progress', message, reviewing });
   try {
     progress('Preparing the analysis tools on your device…');
     importScripts('./runtime/pyodide.js');
-    const python = await loadPyodide({ indexURL: new URL('./runtime/', self.location.href).href });
-    await python.loadPackage('jsonschema');
-    const [sources, provenance] = await Promise.all(['sources.json', 'provenance.json'].map(async name => {
+    // Fetch only the two bundled resources alongside the local runtime.
+    const loadResource = async (name) => {
       const response = await fetch(new URL(name, self.location.href));
       if (!response.ok) throw new Error('The analysis tools could not be loaded. Please try again.');
       return response.json();
-    }));
+    };
+    const slowLoad = setTimeout(() => progress('Still loading the tools. The first review can take over a minute on a slow connection.'), 6000);
+    const [python, sources, provenance] = await Promise.all([
+      loadLocalPython(),
+      loadResource('sources.json'),
+      loadResource('provenance.json'),
+    ]).finally(() => clearTimeout(slowLoad));
+    progress('Loading the final checks on your device…');
+    let packageFailed = false;
+    await python.loadPackage('jsonschema', { errorCallback: () => { packageFailed = true; } });
+    if (packageFailed) throw new Error('Analysis package unavailable');
     for (const [name, content] of Object.entries(sources.files)) {
       const destination = '/guard_pipeline/'+name;
       python.FS.mkdirTree(destination.slice(0, destination.lastIndexOf('/')));
       python.FS.writeFile(destination, content, { encoding: 'utf8' });
     }
+    reviewing = true;
     progress('Reviewing your bill with FinOps Lite and Watchdog…');
     python.globals.set('guard_payload', JSON.stringify(data));
     const result = python.runPython(`
@@ -40,6 +71,7 @@ guard_result
   } catch (error) {
     // Runtime diagnostics can include source data. Keep unexpected errors local
     // and return only this plain retry instruction to the page.
-    self.postMessage({type: 'error', message: 'The local analysis could not finish. Please try again, or use a smaller export. Your bill was not sent anywhere.'});
+    if (!reviewing) self.postMessage({ type: 'error', code: 'TOOLS_UNAVAILABLE' });
+    else self.postMessage({type: 'error', message: 'The local analysis could not finish. Please try again, or use a smaller export. Your bill was not sent anywhere.'});
   }
 };

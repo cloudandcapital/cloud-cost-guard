@@ -86,7 +86,7 @@ export function BillingComparison({ report, onReplace }) {
 }
 
 export function BillingFindings({ report }) {
-  return <><div className="section-heading"><div><div className="eyebrow">From your billing records</div><h2>Your cost findings</h2><p>Where the money went, and what the supplied comparison can explain.</p></div></div>
+  return <><div className="section-heading"><div><div className="eyebrow">{report.example ? 'From the example bills' : 'From your billing records'}</div><h2>Your cost findings</h2><p>{report.comparison ? 'The largest charge can stay flat for months. Look at which services changed and how much each one moved the total.' : 'Start with the services that account for most of the bill. Add an earlier period to see which costs moved.'}</p></div></div>
     <div className="finding-list billing-upload-findings">{report.findings.map((finding, index) => <article className="finding-row" key={finding.id}>
       <div className="finding-severity"><span className="billing-finding-number">{String(index + 1).padStart(2, '0')}</span><span>{finding.producer === 'finops-watchdog' ? 'Daily spending check' : finding.title === 'Before you act' ? 'Coverage & context' : 'Billing review'}</span></div>
       <div className="finding-summary"><h3>{finding.title}</h3><p>{finding.text}</p></div>
