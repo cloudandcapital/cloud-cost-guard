@@ -50,7 +50,7 @@ body{
 
 /* Brand block */
 .brand-logo{
-  height:44px; width:auto; display:block;
+  height:44px; width:44px; display:block;
   border: 1px solid var(--brand-line);
   border-radius:8px; background: var(--theme-panel, #ECE5DE);
 }
@@ -492,6 +492,11 @@ h1{ font-weight:600; } h2{ font-weight:600; }
   gap: 10px;
 }
 
+.ask-claude-messages:focus-visible {
+  outline: 2px solid var(--theme-green, #476A5E);
+  outline-offset: -3px;
+}
+
 /* Empty / no-key state */
 .ask-claude-empty {
   display: flex;
@@ -655,6 +660,7 @@ h1{ font-weight:600; } h2{ font-weight:600; }
   transition: border-color .12s, background .12s;
 }
 .ask-claude-input:focus { border-color: var(--brand-accent); background: var(--theme-panel, #fff); }
+.ask-claude-input::placeholder { color: var(--theme-muted, #73665b); opacity: 1; }
 .ask-claude-input:disabled { opacity: 0.55; cursor: not-allowed; }
 .ask-claude-send {
   flex-shrink: 0;

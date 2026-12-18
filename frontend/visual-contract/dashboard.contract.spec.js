@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const { PRIMARY_TABS, expectExactPageOverflow, expectNoBrokenDisplayValues, expectRenderedSvgGeometry, openApprovedDashboard } = require("./helpers");
 
 const TAB_CASES = [
-  ["Findings", "Canonical Findings"], ["Products", "Cloud Services"], ["Clouds", "AWS Cloud scope"],
+  ["Findings", "Findings from the example"], ["Products", "Cloud Services"], ["Clouds", "AWS Cloud scope"],
   ["Kubernetes", "Kubernetes cost and utilization"], ["Overview", "Reconciliation"],
   ["AI Spend", "Canonical direct-AI scope"], ["SaaS", "Canonical SaaS scope"],
 ];
@@ -23,7 +23,7 @@ test.describe("canonical CCAC 1.1 dashboard structure and interactions", () => {
 
   test("uses canonical values, preserves navigation, and renders the trusted donut", async ({ page }) => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    await expect(page.getByTestId("dashboard-header")).toContainText("Canonical technology spend decision support");
+    await expect(page.getByTestId("dashboard-header")).toContainText("Cloud, AI and software spending · Illustrative");
     await expect(page.getByTestId("canonical-export-trigger")).toBeEnabled();
     await expect(page.getByRole("button", { name: "Refresh" })).toBeVisible();
     const summary = page.getByTestId("executive-summary");

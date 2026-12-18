@@ -80,7 +80,12 @@ const AskClaude = ({ billingReport = null }) => {
   useEffect(() => () => { pendingRequest.current?.abort(); }, []);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesEndRef.current?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    // Activating a suggestion or New chat removes the focused control.
+    if (panelRef.current && document.activeElement === document.body) {
+      if (loading) panelRef.current.querySelector(".ask-claude-messages")?.focus();
+      else inputRef.current?.focus();
+    }
   }, [messages, loading]);
 
   useEffect(() => {
@@ -169,18 +174,14 @@ const AskClaude = ({ billingReport = null }) => {
     }
     if (e.key !== "Tab") return;
 
-    const focusable = [...panelRef.current.querySelectorAll("button:not([disabled]), input:not([disabled])")]
+    const focusable = [...panelRef.current.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex="0"]')]
       .filter((element) => element.getClientRects().length > 0);
     if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
+    // WebKit can otherwise skip the history and header buttons when tabbing.
+    const current = focusable.indexOf(document.activeElement);
+    const next = (current + (e.shiftKey ? -1 : 1) + focusable.length) % focusable.length;
+    e.preventDefault();
+    focusable[next].focus();
   };
 
   if (!LUMEN_ENABLED && !billingReport) {
@@ -223,8 +224,8 @@ const AskClaude = ({ billingReport = null }) => {
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span className="ask-claude-sparkle" style={{ color: "#8B6F47", fontSize: 16 }}>✦</span>
             <div>
-              <div style={{ fontWeight: 600, fontSize: 14, color: "#0A0A0A", lineHeight: 1.2 }}>Lumen</div>
-              <div style={{ fontSize: 11, color: "#73665b", lineHeight: 1.4 }}>{billingReport ? 'Local report guide · Cloud & Capital' : 'FinOps AI · Cloud & Capital'}</div>
+              <div style={{ fontWeight: 600, fontSize: 14, color: "var(--brand-ink)", lineHeight: 1.2 }}>Lumen</div>
+              <div style={{ fontSize: 11, color: "var(--theme-muted, #73665b)", lineHeight: 1.4 }}>{billingReport ? 'Local report guide · Cloud & Capital' : 'FinOps AI · Cloud & Capital'}</div>
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
@@ -233,7 +234,7 @@ const AskClaude = ({ billingReport = null }) => {
                 className="ask-claude-icon-btn"
                 onClick={() => { setMessages([]); setAnnouncement(""); }}
                 title="New chat"
-                style={{ fontSize: 10, padding: "3px 7px", borderRadius: 4, color: "#9B8E83" }}
+                style={{ fontSize: 12, width: "auto", padding: "3px 7px", borderRadius: 4 }}
               >
                 New chat
               </button>
@@ -260,12 +261,12 @@ const AskClaude = ({ billingReport = null }) => {
         </div>
 
         {/* Messages area */}
-        <div className="ask-claude-messages">
+        <div className="ask-claude-messages" role="region" aria-label="Lumen conversation" tabIndex={messages.length ? 0 : undefined}>
 
           {/* Sample chips (shown before first message) */}
           {messages.length === 0 && !loading && (
             <div className="ask-claude-chips">
-              <p style={{ fontSize: 12, color: "#7A6B5D", textAlign: "center", marginBottom: 10 }}>
+              <p style={{ fontSize: 12, color: "var(--theme-muted, #7A6B5D)", textAlign: "center", marginBottom: 10 }}>
                 {billingReport ? 'Lumen uses prepared answers from your uploaded report, calculated on this device. Your file and questions are not sent to an AI service.' : 'Lumen explains the validated CCAC 1.1 illustrative report. It cannot access customer accounts or external resources. Free-form questions and this sample context are sent to Anthropic; uploaded bills use a separate local guide.'}
               </p>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
