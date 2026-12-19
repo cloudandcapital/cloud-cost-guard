@@ -1,9 +1,9 @@
 {
-  "buildCommand": "cd frontend && npm install && npm run build",
+  "installCommand": "unset NPM_CONFIG_CACHE_DIR npm_config_cache_dir && cd frontend && npm ci",
+  "buildCommand": "unset NPM_CONFIG_CACHE_DIR npm_config_cache_dir && cd frontend && npm run build",
   "outputDirectory": "frontend/build",
   "functions": {
     "api/ask-claude.js": {
-      "memory": 128,
       "maxDuration": 10
     }
   }
