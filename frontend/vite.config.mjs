@@ -21,6 +21,29 @@ export default defineConfig(({ mode }) => {
       hmr: !disableReload,
       watch: disableReload ? null : { ignored: ["**/coverage/**", "**/build/**", "**/public/**"] },
     },
-    build: { outDir: "build" },
+    build: {
+      outDir: "build",
+      rolldownOptions: {
+        onLog(level, log, forward) {
+          // This app runs entirely in the browser. Only Radix's React Server
+          // Component boundary markers have no meaning in this client build.
+          if (
+            level === "warn" &&
+            log.code === "MODULE_LEVEL_DIRECTIVE" &&
+            /[\\/]node_modules[\\/]@radix-ui[\\/]/.test(log.id ?? "") &&
+            log.message.includes('directive "use client"')
+          ) return;
+          forward(level, log);
+        },
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 10 },
+              { name: "charts", test: /node_modules[\\/]recharts[\\/]/ },
+            ],
+          },
+        },
+      },
+    },
   };
 });

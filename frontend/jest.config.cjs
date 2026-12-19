@@ -1,6 +1,6 @@
 module.exports = {
   roots: ["<rootDir>/src"],
-  testEnvironment: "jsdom",
+  testEnvironment: "<rootDir>/test/jsdom-environment.cjs",
   setupFiles: ["react-app-polyfill/jsdom"],
   resetMocks: true,
   moduleNameMapper: {
